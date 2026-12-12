@@ -89,6 +89,19 @@ def follow(db, data):
     return _save(db, file, index.answer(db, _request(file, base | patch)), expected + 1)
 
 
+def reissue(db, file, query):
+    """Append a fresh turn that answers the given question under current evidence.
+
+    Returns ``(saved, answer)``.  When the current evidence cannot support an
+    issuable answer the saved turn is ``None`` and the caller keeps the
+    opportunity to try again later.
+    """
+    answer = index.answer(db, _request(file, query))
+    if not answer["decision"]["issuable"]:
+        return None, answer
+    return _save(db, file, answer, file["last_turn"] + 1), answer
+
+
 def _refresh(db, file, turn):
     saved = _turn(db, file, turn)
     current = index.answer(db, _request(file, json.loads(saved["request"])))
